@@ -3202,6 +3202,29 @@ function viewAccounts(){
       </div>
     </div></div>`;
   };
+  // Investment accounts live on the Investments tab but are part of total
+  // assets — list them here read-only, mirroring how Debt-tab entries appear
+  // under Liabilities.
+  const INV_LABELS={'401k':'401(k)',roth:'Roth IRA',ira:'IRA',hsa:'HSA',brokerage:'Brokerage',other:'Investment'};
+  const invAssetCard=inv=>{
+    const v=invValue(inv);
+    const n=(inv.holdings||[]).length;
+    return `<div class="card" style="margin-bottom:12px"><div class="bd" style="padding:14px 16px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="flex:1">
+          <div style="font-weight:650">${esc(inv.name)} <span class="pill teal">${esc(INV_LABELS[inv.type]||'Investment')}</span> <span class="pill">from Investments tab</span></div>
+          <div class="mini">${n} holding${n===1?'':'s'}${inv.plaidAccountId?' · synced':''}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="num" style="font-size:19px;font-weight:700;color:var(--teal)">${money(v)}</div>
+          <div class="mini">market value</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <button class="btn sm ghost" onclick="go('investments')">Manage</button>
+        </div>
+      </div>
+    </div></div>`;
+  };
   return `
   <div class="kpis" style="margin-bottom:16px">
     ${kpi('Total assets', money(nw.assets), '', 'pos')}
@@ -3236,6 +3259,7 @@ function viewAccounts(){
 
   <div class="two-col">
     <div><h3 style="margin-bottom:10px;font-size:14px">Assets</h3>${assets.length?assets.map(acctCard).join(''):'<div class="card"><div class="bd">'+emptyState('No asset accounts','Add checking, savings, or cash accounts.','')+'</div></div>'}
+      ${S.investments.map(invAssetCard).join('')}
       ${S.manualAssets.filter(m=>m.kind!=='liability').map(manualAssetRow).join('')}
     </div>
     <div><h3 style="margin-bottom:10px;font-size:14px">Liabilities</h3>${(liabs.length||S.debts.length)?(liabs.map(acctCard).join('')+S.debts.filter(d=>!d.cardMirror).map(debtLiabCard).join('')):'<div class="card"><div class="bd">'+emptyState('No liability accounts','Credit cards and loans you add in the Debt tab appear here.','')+'</div></div>'}
